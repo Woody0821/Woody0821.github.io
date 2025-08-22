@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能神经退行性疾病诊断系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+        
+        .logo h1 {
+            font-size: 2.2rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .card-header i {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-right: 15px;
+        }
+        
+        .card-header h2 {
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-lg {
+            padding: 16px 40px;
+            font-size: 1.2rem;
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background: #e68a00;
+        }
+        
+        .btn-success {
+            background: var(--secondary);
+        }
+        
+        .btn-success:hover {
+            background: #3d8b40;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .eeg-graph {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-container {
+            margin: 30px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: var(--light-gray);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .status-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .status-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .status-icon.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .status-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .countdown {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--primary-dark);
+        }
+        
+        .analysis-container {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loader {
+            width: 80px;
+            height: 80px;
+            margin: 30px auto;
+            border: 8px solid var(--light-gray);
+            border-top: 8px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+        
+        .result-subtitle {
+            font-size: 1.2rem;
+            color: var(--gray);
+        }
+        
+        .risk-level {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        
+        .low-risk {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .medium-risk {
+            background: #fff8e1;
+            color: #f57f17;
+        }
+        
+        .high-risk {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin: 30px 0;
+        }
+        
+        .recommendations {
+            margin-top: 30px;
+        }
+        
+        .recommendations h3 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+        
+        .recommendations ul {
+            padding-left: 25px;
+        }
+        
+        .recommendations li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mt-4 {
+            margin-top: 2rem;
+        }
+        
+        .mb-4 {
+            margin-bottom: 2rem;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--light-gray);
+            z-index: 1;
+        }
+        
+        .step {
+            text-align: center;
+            z-index: 2;
+            position: relative;
+            flex: 1;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 700;
+            color: var(--gray);
+        }
+        
+        .step.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .step-text {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .step.active .step-text {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        
+        .device-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--gray);
+        }
+        
+        .status-dot.connected {
+            background: var(--secondary);
+            box-shadow: 0 0 8px var(--secondary);
+        }
+        
+        .instructions {
+            background: #f1f8e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: #33691e;
+        }
+        
+        .instructions ul {
+            padding-left: 25px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .eeg-visualization {
+            position: relative;
+            height: 200px;
+            background: #0a1929;
+            border-radius: 8px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+        
+        .eeg-line {
+            position: absolute;
+            height: 2px;
+            background: rgba(66, 165, 245, 0.7);
+            width: 100%;
+            animation: eegAnimation 3s infinite linear;
+        }
+        
+        @keyframes eegAnimation {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .analysis-stages {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+        }
+        
+        .stage {
+            text-align: center;
+            position: relative;
+            flex: 1;
+        }
+        
+        .stage-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.5rem;
+            color: var(--gray);
+        }
+        
+        .stage.active .stage-icon {
+            background: var(--primary);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(26, 115, 232, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0); }
+        }
+        
+        .stage-text {
+            font-weight: 500;
+        }
+        
+        .stage.active .stage-text {
+            color: var(--primary);
+        }
+        
+        .test-selection .btn {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .test-selection .btn.selected {
+            background: var(--primary-dark);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.3);
+        }
+        
+        .test-selection .btn.selected::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--secondary);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+        
+        .time-settings {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .time-settings h4 {
+            margin-bottom: 10px;
+            color: #f57f17;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .time-settings p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .analysis-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .analysis-info h4 {
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .step-indicator {
+                flex-wrap: wrap;
+            }
+            
+            .step {
+                flex: 0 0 33%;
+                margin-bottom: 20px;
+            }
+            
+            .analysis-stages {
+                flex-wrap: wrap;
+            }
+            
+            .stage {
+                flex: 0 0 50%;
+                margin-bottom: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>智能神经退行性疾病诊断系统</h1>
+            </div>
+            <p class="subtitle">基于先进脑电数据分析的神经退行性疾病早期筛查与诊断平台</p>
+        </header>
+        
+        <!-- 步骤指示器 -->
+        <div class="step-indicator">
+            <div class="step active" id="step1">
+                <div class="step-number">1</div>
+                <div class="step-text">患者信息</div>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-number">2</div>
+                <div class="step-text">设备准备</div>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-number">3</div>
+                <div class="step-text">数据采集</div>
+            </div>
+            <div class="step" id="step4">
+                <div class="step-number">4</div>
+                <div class="step-text">数据分析</div>
+            </div>
+            <div class="step" id="step5">
+                <div class="step-number">5</div>
+                <div class="step-text">诊断结果</div>
+            </div>
+        </div>
+        
+        <!-- 患者信息输入 -->
+        <div class="card" id="patient-info">
+            <div class="card-header">
+                <i class="fas fa-user-injured"></i>
+                <h2>患者基本信息</h2>
+            </div>
+            
+            <div class="form-group">
+                <label for="patient-name">患者姓名</label>
+                <input type="text" id="patient-name" placeholder="请输入患者全名">
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label for="patient-age">年龄</label>
+                    <input type="number" id="patient-age" placeholder="请输入年龄" min="1" max="120">
+                </div>
+                
+                <div class="form-group">
+                    <label for="patient-gender">性别</label>
+                    <select id="patient-gender">
+                        <option value="">请选择性别</option>
+                        <option value="male">男性</option>
+                        <option value="female">女性</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>选择检测类型</label>
+                <div class="grid test-selection">
+                    <button class="btn btn-block" id="neurodegenerative-btn" onclick="selectTest('neurodegenerative', this)">
+                        <i class="fas fa-brain"></i> 神经退行性疾病检测
+                    </button>
+                    <button class="btn btn-block" disabled>
+                        <i class="fas fa-head-side-virus"></i> 其他检测 (开发中)
+                    </button>
+                </div>
+            </div>
+            
+            
+            <button class="btn btn-primary btn-lg btn-block" id="save-info-btn" onclick="savePatientInfo()" disabled>
+                保存信息并继续 <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        
+        <!-- 设备准备界面 -->
+        <div class="card hidden" id="device-prep">
+            <div class="card-header">
+                <i class="fas fa-head-side-headphones"></i>
+                <h2>脑电设备准备</h2>
+            </div>
+            
+            <div class="device-status">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="connection-status">设备未连接</span>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> 电极帽佩戴说明</h3>
+                <ul>
+                    <li>请确保电极帽清洁干燥，所有电极点完好</li>
+                    <li>将电极帽正确佩戴在头部，确保所有电极与头皮接触良好</li>
+                    <li>参考镜中图像调整电极帽位置，使中心电极位于头顶中央</li>
+                    <li>使用导电膏确保所有电极阻抗低于5kΩ</li>
+                    <li>连接设备到电脑USB接口，等待系统检测</li>
+                </ul>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button class="btn btn-success btn-lg" id="connect-btn" onclick="connectDevice()">
+                    <i class="fas fa-plug"></i> 连接脑电设备
+                </button>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button class="btn btn-primary btn-lg" id="start-btn" disabled onclick="startDataCollection()">
+                    <i class="fas fa-play"></i> 开始数据采集
+                </button>
+            </div>
+        </div>
+        
+        <!-- 数据采集界面 -->
+        <div class="card hidden" id="data-collection">
+            <div class="card-header">
+                <i class="fas fa-wave-square"></i>
+                <h2>脑电数据采集</h2>
+            </div>
+            
+            <div class="status-container">
+                <div class="status-icon active">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="status-text">设备已连接，正在采集脑电数据...</div>
+            </div>
+            
+            <div class="eeg-visualization">
+                <div class="eeg-line" style="top: 20%;"></div>
+                <div class="eeg-line" style="top: 40%;"></div>
+                <div class="eeg-line" style="top: 60%;"></div>
+                <div class="eeg-line" style="top: 80%;"></div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>采集进度</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="countdown" id="countdown">剩余时间: 00:20</div>
+            
+            <div class="text-center mt-4">
+                <button class="btn btn-danger btn-lg" onclick="cancelCollection()">
+                    <i class="fas fa-stop"></i> 停止采集
+                </button>
+            </div>
+        </div>
+        
+        <!-- 数据分析界面 -->
+        <div class="card hidden" id="data-analysis">
+            <div class="card-header">
+                <i class="fas fa-cogs"></i>
+                <h2>数据分析处理中</h2>
+            </div>
+            
+            <div class="analysis-container">
+                <div class="loader"></div>
+                <h2>正在分析您的脑电数据</h2>
+                <p class="mt-4">我们的模型正在分析采集到的脑电信号，检测神经退行性疾病相关生物标记物</p>
+                
+                <div class="countdown" id="analysis-countdown">预计剩余时间: 00:40</div>
+                
+                <!-- 圆圈式分析阶段展示 -->
+                <div class="analysis-stages">
+                    <div class="stage" id="stage1">
+                        <div class="stage-icon">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                        <div class="stage-text">信号预处理</div>
+                    </div>
+                    <div class="stage" id="stage2">
+                        <div class="stage-icon">
+                            <i class="fas fa-wave-square"></i>
+                        </div>
+                        <div class="stage-text">特征提取</div>
+                    </div>
+                    <div class="stage" id="stage3">
+                        <div class="stage-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="stage-text">模式识别</div>
+                    </div>
+                    <div class="stage" id="stage4">
+                        <div class="stage-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stage-text">风险评估</div>
+                    </div>
+                </div>
+                
+                <!-- 分析阶段信息 -->
+                <div class="analysis-info">
+                    <h4 id="current-stage">初始化分析模型...</h4>
+                    <p id="stage-description">正在加载深度学习模型，准备分析脑电数据</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 诊断结果界面 -->
+        <div class="card hidden" id="diagnosis-result">
+            <div class="result-header">
+                <h2 class="result-title">神经退行性疾病诊断报告</h2>
+                <p class="result-subtitle">基于脑电数据分析的神经退行性疾病风险评估</p>
+            </div>
+            
+            <div class="result-card">
+                <div class="grid">
+                    <div>
+                        <h3>患者信息</h3>
+                        <p><strong>姓名：</strong> <span id="result-name">-</span></p>
+                        <p><strong>年龄：</strong> <span id="result-age">-</span> 岁</p>
+                        <p><strong>性别：</strong> <span id="result-gender">-</span></p>
+                        <p><strong>检测日期：</strong> <span id="result-date">-</span></p>
+                    </div>
+                    
+                    <div>
+                        <h3>诊断摘要</h3>
+                        <p><strong>检测类型：</strong> 神经退行性疾病筛查</p>
+                        <p><strong>分析模型：</strong> DeepNeuro v3.2</p>
+                        <p><strong>总体风险等级：</strong></p>
+                        <div class="risk-level high-risk" id="risk-level">高风险</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="eegChart"></canvas>
+                </div>
+                
+                <div class="recommendations">
+                    <h3><i class="fas fa-stethoscope"></i> 诊断结论与建议</h3>
+                    <p id="diagnosis-text">基于脑电信号分析，检测到与阿尔茨海默病早期阶段一致的异常模式。脑电图中显示出明显的θ波(4-8Hz)功率增加和α波(8-12Hz)功率降低，这是典型的神经退行性变化。β波(12-30Hz)同步性降低表明认知功能可能已受影响。</p>
+                    
+                    <h3 class="mt-4"><i class="fas fa-heartbeat"></i> 医疗建议</h3>
+                    <ul>
+                        <li>建议在1个月内到神经科门诊进行进一步评估</li>
+                        <li>进行全面的神经心理学评估和血液生物标志物检测</li>
+                        <li>考虑进行脑部MRI或PET扫描以确认诊断</li>
+                        <li>开始认知训练和生活方式干预</li>
+                        <li>3个月后复查脑电图以监测进展</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button class="btn btn-primary" onclick="printReport()">
+                    <i class="fas fa-print"></i> 打印报告
+                </button>
+                <button class="btn btn-success" onclick="restartProcess()">
+                    <i class="fas fa-redo"></i> 新的检测
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================
+        // 时间设置点（可修改）
+        // =====================
+        // 数据采集时间（秒） - 修改此值调整采集时长
+        const COLLECTION_DURATION = 20;
+        
+        // 数据分析时间（秒） - 修改此值调整分析时长
+        const ANALYSIS_DURATION = 40;
+        // =====================
+        
+        // 全局变量
+        let progressInterval;
+        let analysisInterval;
+        let analysisTime = ANALYSIS_DURATION;
+        let collectionTime = COLLECTION_DURATION;
+        let currentProgress = 0;
+        let selectedTestType = null;
+        
+        // DOM元素
+        const patientInfoSection = document.getElementById('patient-info');
+        const devicePrepSection = document.getElementById('device-prep');
+        const dataCollectionSection = document.getElementById('data-collection');
+        const dataAnalysisSection = document.getElementById('data-analysis');
+        const diagnosisResultSection = document.getElementById('diagnosis-result');
+        const startBtn = document.getElementById('start-btn');
+        const connectBtn = document.getElementById('connect-btn');
+        const saveInfoBtn = document.getElementById('save-info-btn');
+        const statusDot = document.getElementById('status-dot');
+        const connectionStatus = document.getElementById('connection-status');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const countdownEl = document.getElementById('countdown');
+        const analysisCountdownEl = document.getElementById('analysis-countdown');
+        const currentStage = document.getElementById('current-stage');
+        const stageDescription = document.getElementById('stage-description');
+        const neurodegenerativeBtn = document.getElementById('neurodegenerative-btn');
+        
+        // 分析阶段信息
+        const analysisStages = [
+            {
+                title: "信号预处理",
+                description: "正在对原始脑电信号进行滤波和降噪处理，去除眼电、肌电等伪迹干扰"
+            },
+            {
+                title: "特征提取",
+                description: "从脑电信号中提取关键特征"
+            },
+            {
+                title: "模式识别",
+                description: "深度学习模型正在分析提取的特征，识别与神经退行性疾病相关的异常模式"
+            },
+            {
+                title: "风险评估",
+                description: "综合评估神经退行性疾病的风险等级，生成诊断报告"
+            }
+        ];
+
+        // 更新步骤指示器
+        function updateStepIndicator(step) {
+            for (let i = 1; i <= 5; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                if (i < step) {
+                    stepEl.classList.add('completed');
+                    stepEl.classList.remove('active');
+                } else if (i === step) {
+                    stepEl.classList.add('active');
+                    stepEl.classList.remove('completed');
+                } else {
+                    stepEl.classList.remove('active', 'completed');
+                }
+            }
+        }
+        
+        // 选择检测类型
+        function selectTest(type, element) {
+            selectedTestType = type;
+            
+            // 移除所有按钮的选中状态
+            document.querySelectorAll('.test-selection .btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // 添加当前按钮的选中状态
+            element.classList.add('selected');
+            
+            // 启用保存按钮
+            saveInfoBtn.disabled = false;
+        }
+        
+        // 保存患者信息
+        function savePatientInfo() {
+            const name = document.getElementById('patient-name').value;
+            const age = document.getElementById('patient-age').value;
+            const gender = document.getElementById('patient-gender').value;
+            
+            // 检查是否选择了检测类型
+            if (!selectedTestType) {
+                alert('请选择检测类型');
+                return;
+            }
+            
+            if (!name || !age || !gender) {
+                alert('请填写所有患者信息');
+                return;
+            }
+            
+            // 显示设备准备界面
+            patientInfoSection.classList.add('hidden');
+            devicePrepSection.classList.remove('hidden');
+            updateStepIndicator(2);
+        }
+        
+        // 连接设备
+        function connectDevice() {
+            // 模拟设备连接过程
+            connectBtn.disabled = true;
+            connectBtn.innerHTML = '<i class="fas fa-sync fa-spin"></i> 连接中...';
+            
+            setTimeout(() => {
+                statusDot.classList.add('connected');
+                connectionStatus.textContent = '设备已连接';
+                connectBtn.innerHTML = '<i class="fas fa-check"></i> 已连接';
+                startBtn.disabled = false;
+            }, 2000);
+        }
+        
+        // 开始数据采集
+        function startDataCollection() {
+            devicePrepSection.classList.add('hidden');
+            dataCollectionSection.classList.remove('hidden');
+            updateStepIndicator(3);
+            
+            // 重置时间
+            collectionTime = COLLECTION_DURATION;
+            
+            // 启动采集进度
+            currentProgress = 0;
+            updateProgress();
+            updateCountdown();
+            
+            // 每秒更新一次进度和倒计时
+            progressInterval = setInterval(() => {
+                // 每秒增加进度
+                currentProgress = Math.min(100, currentProgress + (100/COLLECTION_DURATION));
+                collectionTime = Math.max(0, collectionTime - 1);
+                
+                updateProgress();
+                updateCountdown();
+                
+                if (currentProgress >= 100) {
+                    clearInterval(progressInterval);
+                    completeDataCollection();
+                }
+            }, 1000);
+        }
+        
+        // 更新采集进度
+        function updateProgress() {
+            const roundedProgress = Math.round(currentProgress);
+            progressFill.style.width = `${roundedProgress}%`;
+            progressPercent.textContent = `${roundedProgress}%`;
+        }
+        
+        // 更新倒计时
+        function updateCountdown() {
+            const minutes = Math.floor(collectionTime / 60);
+            const seconds = collectionTime % 60;
+            countdownEl.textContent = `剩余时间: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 完成数据采集
+        function completeDataCollection() {
+            dataCollectionSection.classList.add('hidden');
+            dataAnalysisSection.classList.remove('hidden');
+            updateStepIndicator(4);
+            
+            // 启动分析过程
+            startAnalysis();
+        }
+        
+        // 取消采集
+        function cancelCollection() {
+            clearInterval(progressInterval);
+            alert('数据采集已取消');
+            devicePrepSection.classList.remove('hidden');
+            dataCollectionSection.classList.add('hidden');
+            collectionTime = COLLECTION_DURATION;
+            currentProgress = 0;
+            updateProgress();
+            updateCountdown();
+        }
+        
+        // 开始分析
+        function startAnalysis() {
+            // 重置分析时间
+            analysisTime = ANALYSIS_DURATION;
+            
+            // 重置所有分析阶段状态
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`stage${i}`).classList.remove('active');
+            }
+            
+            // 更新分析信息
+            updateAnalysisInfo(0);
+            updateAnalysisCountdown();
+            
+            // 更新分析进度
+            analysisInterval = setInterval(() => {
+                analysisTime--;
+                
+                updateAnalysisCountdown();
+                
+                // 更新当前分析阶段
+                const progress = ((ANALYSIS_DURATION - analysisTime) / ANALYSIS_DURATION) * 100;
+                updateAnalysisInfo(progress);
+                
+                if (analysisTime <= 0) {
+                    clearInterval(analysisInterval);
+                    showDiagnosisResult();
+                }
+            }, 1000);
+        }
+        
+        // 更新分析阶段信息
+        function updateAnalysisInfo(progress) {
+            // 根据进度确定当前阶段
+            let stageIndex;
+            if (progress < 25) {
+                stageIndex = 0; // 信号预处理
+                activateStage(1);
+            } else if (progress < 50) {
+                stageIndex = 1; // 特征提取
+                activateStage(2);
+            } else if (progress < 75) {
+                stageIndex = 2; // 模式识别
+                activateStage(3);
+            } else {
+                stageIndex = 3; // 风险评估
+                activateStage(4);
+            }
+            
+            currentStage.textContent = analysisStages[stageIndex].title;
+            stageDescription.textContent = analysisStages[stageIndex].description;
+        }
+        
+        // 激活特定分析阶段
+        function activateStage(stageNumber) {
+            // 移除所有阶段的活动状态
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`stage${i}`).classList.remove('active');
+            }
+            
+            // 激活当前阶段
+            document.getElementById(`stage${stageNumber}`).classList.add('active');
+        }
+        
+        // 更新分析倒计时
+        function updateAnalysisCountdown() {
+            const minutes = Math.floor(analysisTime / 60);
+            const seconds = analysisTime % 60;
+            analysisCountdownEl.textContent = `预计剩余时间: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 显示诊断结果
+        function showDiagnosisResult() {
+            dataAnalysisSection.classList.add('hidden');
+            diagnosisResultSection.classList.remove('hidden');
+            updateStepIndicator(5);
+            
+            // 填充患者信息
+            document.getElementById('result-name').textContent = document.getElementById('patient-name').value;
+            document.getElementById('result-age').textContent = document.getElementById('patient-age').value;
+            document.getElementById('result-gender').textContent = 
+                document.getElementById('patient-gender').options[document.getElementById('patient-gender').selectedIndex].text;
+            
+            // 设置当前日期
+            const now = new Date();
+            document.getElementById('result-date').textContent = 
+                `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+            
+            // 创建图表
+            createEEGChart();
+        }
+        
+        // 创建脑电图
+        function createEEGChart() {
+            const ctx = document.getElementById('eegChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Delta', 'Theta', 'Alpha', 'Beta', 'Gamma'],
+                    datasets: [
+                        {
+                            label: '正常范围',
+                            data: [30, 25, 35, 30, 20],
+                            borderColor: '#4CAF50',
+                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: true
+                        },
+                        {
+                            label: '当前患者',
+                            data: [45, 60, 20, 15, 10],
+                            borderColor: '#F44336',
+                            backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                            borderWidth: 3,
+                            pointRadius: 6,
+                            pointBackgroundColor: '#F44336',
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '相对功率 (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '脑电波频段'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '脑电频段功率分布对比',
+                            font: {
+                                size: 18
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 打印报告
+        function printReport() {
+            window.print();
+        }
+        
+        // 重新开始流程
+        function restartProcess() {
+            // 重置所有状态
+            diagnosisResultSection.classList.add('hidden');
+            patientInfoSection.classList.remove('hidden');
+            
+            // 重置设备状态
+            connectBtn.disabled = false;
+            connectBtn.innerHTML = '<i class="fas fa-plug"></i> 连接脑电设备';
+            statusDot.classList.remove('connected');
+            connectionStatus.textContent = '设备未连接';
+            startBtn.disabled = true;
+            
+            // 重置表单
+            document.getElementById('patient-name').value = '';
+            document.getElementById('patient-age').value = '';
+            document.getElementById('patient-gender').selectedIndex = 0;
+            
+            // 重置检测选择
+            selectedTestType = null;
+            neurodegenerativeBtn.classList.remove('selected');
+            saveInfoBtn.disabled = true;
+            
+            // 重置进度
+            currentProgress = 0;
+            progressFill.style.width = '0%';
+            progressPercent.textContent = '0%';
+            collectionTime = COLLECTION_DURATION;
+            analysisTime = ANALYSIS_DURATION;
+            updateCountdown();
+            updateAnalysisCountdown();
+            
+            // 重置分析阶段
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`stage${i}`).classList.remove('active');
+            }
+            
+            // 重置步骤
+            updateStepIndicator(1);
+        }
+    </script>
+</body>
+</html>
